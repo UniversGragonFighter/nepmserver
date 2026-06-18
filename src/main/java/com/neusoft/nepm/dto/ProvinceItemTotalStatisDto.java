@@ -2,6 +2,8 @@ package com.neusoft.nepm.dto;
 
 import lombok.Data;
 
+//省分组污染物超标累计统计响应DTO
+
 @Data
 public class ProvinceItemTotalStatisDto {
     private String provinceCode;    // 省编号

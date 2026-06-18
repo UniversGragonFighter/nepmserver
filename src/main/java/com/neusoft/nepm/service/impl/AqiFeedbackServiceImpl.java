@@ -79,6 +79,7 @@ public class AqiFeedbackServiceImpl implements AqiFeedbackService {
     public List<AqiFeedback> listByGmId(String gmId) {
         LambdaQueryWrapper<AqiFeedback> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(AqiFeedback::getGmId, gmId)
+                .ne(AqiFeedback::getState, 2)  // state != 2（排除已确认）
                 .orderByDesc(AqiFeedback::getAssignDate, AqiFeedback::getAssignTime);
         return aqiFeedbackMapper.selectList(wrapper);
     }

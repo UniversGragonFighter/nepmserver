@@ -38,4 +38,21 @@ public class GridMemberServiceImpl implements GridMemberService {
 
         return gridMemberMapper.selectList(wrapper);
     }
+
+    @Override
+    public List<GridMember> listRemoteMembers(Integer provinceId, Integer cityId, Integer state) {
+        LambdaQueryWrapper<GridMember> wrapper = new LambdaQueryWrapper<>();
+
+        // 排除本省（province_id != provinceId）
+        if (provinceId != null) {
+            wrapper.ne(GridMember::getProvinceId, provinceId);
+        }
+
+        // 状态过滤
+        if (state != null) {
+            wrapper.eq(GridMember::getState, state);
+        }
+
+        return gridMemberMapper.selectList(wrapper);
+    }
 }

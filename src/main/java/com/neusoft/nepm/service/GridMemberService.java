@@ -9,4 +9,5 @@ public interface GridMemberService {
 
     GridMember login(String gmCode, String password);
     List<GridMember> listByProvinceAndCity(Integer provinceId, Integer cityId, Integer state);
+    List<GridMember> listRemoteMembers(Integer provinceId, Integer cityId, Integer state);
 }

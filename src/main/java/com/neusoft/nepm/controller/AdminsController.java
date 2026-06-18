@@ -6,18 +6,16 @@ import com.neusoft.nepm.service.AdminsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/admins")
 public class AdminsController {
 
     @Autowired
     private AdminsService adminsService;
 
-    @PostMapping("/getAdminsByCode")
-    public Result<Admins> getAdminsByCode(@RequestBody Admins admins) {
+    @PostMapping("/auth/admin/login")
+    public Result<Admins> login(@RequestBody Admins admins) {
         Admins result = adminsService.login(admins.getAdminCode(), admins.getPassword());
         if (result != null) {
             result.setPassword("******");

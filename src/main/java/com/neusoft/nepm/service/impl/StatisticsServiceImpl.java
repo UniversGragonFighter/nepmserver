@@ -15,7 +15,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class StatisticsServiceImpl implements StatisticsService {
@@ -65,28 +64,25 @@ public class StatisticsServiceImpl implements StatisticsService {
 
     @Override
     public List<ProvinceItemTotalStatisDto> listProvinceItemTotalStatis() {
-        // 查询各省的超标数据（aqi_id >= 3 表示超标：轻度、中度、重度、严重）
-        List<ProvinceItemTotalStatisDto> list = statisticsMapper.selectProvinceStatis();
-        // 计算超标率
-        for (ProvinceItemTotalStatisDto dto : list) {
-            if (dto.getTotalCount() != null && dto.getTotalCount() > 0) {
-                double rate = (double) dto.getExceedCount() / dto.getTotalCount() * 100;
-                dto.setExceedRate(String.format("%.1f%%", rate));
-            } else {
-                dto.setExceedRate("0%");
+        return statisticsMapper.selectProvinceStatis();
+    }
+
+    @Override
+    public List<AqiDistributeTotalStatisDto> listAqiDistributeTotalStatis() {
+        List<AqiDistributeTotalStatisDto> list = statisticsMapper.selectAqiDistributeStatis();
+        // 计算占比
+        Long total = getAqiCount();
+        if (total != null && total > 0) {
+            for (AqiDistributeTotalStatisDto dto : list) {
+                double percentage = (double) dto.getCount() / total * 100;
+                dto.setPercentage(String.format("%.1f%%", percentage));
             }
         }
         return list;
     }
 
     @Override
-    public List<AqiDistributeTotalStatisDto> listAqiDistributeTotalStatis() {
-        return statisticsMapper.selectAqiDistributeStatis();
-    }
-
-    @Override
     public List<AqiTrendTotalStatisDto> listAqiTrendTotalStatis() {
-        // 获取近12个月的超标趋势
         List<AqiTrendTotalStatisDto> list = statisticsMapper.selectTrendStatis();
         // 补齐最近12个月（如果没有数据的月份，exceedCount为0）
         return fillMissingMonths(list);
@@ -107,17 +103,15 @@ public class StatisticsServiceImpl implements StatisticsService {
 
     @Override
     public String getProvinceCoverage() {
-        // 查询已覆盖的省份数量
         Long covered = statisticsMapper.selectDistinctProvinceCount();
-        double rate = (double) covered / TOTAL_PROVINCES * 100;
+        double rate = covered != null ? (double) covered / TOTAL_PROVINCES * 100 : 0;
         return String.format("%.1f%%", rate);
     }
 
     @Override
     public String getCityCoverage() {
-        // 查询已覆盖的城市数量
         Long covered = statisticsMapper.selectDistinctCityCount();
-        double rate = (double) covered / TOTAL_CITIES * 100;
+        double rate = covered != null ? (double) covered / TOTAL_CITIES * 100 : 0;
         return String.format("%.1f%%", rate);
     }
 
@@ -133,7 +127,7 @@ public class StatisticsServiceImpl implements StatisticsService {
             String month = monthDate.format(DateTimeFormatter.ofPattern("yyyy-MM"));
 
             AqiTrendTotalStatisDto dto = list.stream()
-                    .filter(item -> item.getMonth().equals(month))
+                    .filter(item -> item.getMonth() != null && item.getMonth().equals(month))
                     .findFirst()
                     .orElse(null);
 

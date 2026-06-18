@@ -22,7 +22,7 @@ public class GridMemberController {
         List<GridMember> list = gridMemberService.listByProvinceAndCity(
                 gridMember.getProvinceId(),
                 gridMember.getCityId(),
-                0
+                null
         );
         list.forEach(m -> m.setPassword(null));
         return Result.success(list);
